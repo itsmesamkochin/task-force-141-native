@@ -19,14 +19,19 @@ jobs:
           java-version: "17"
           distribution: "temurin"
 
-      - name: Setup Gradle CLI
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.10.2"
-
-      - name: Generate full Android project files automatically
+      - name: Generate Android project & Gradle Wrapper
         run: |
-          mkdir -p app/src/main/java/com/tf141/app app/src/main/res/values
+          mkdir -p app/src/main/java/com/tf141/app app/src/main/res/values gradle/wrapper
+
+          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.9-bin.zip
+          networkTimeout=10000
+          validateDistributionUrl=true
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
 
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
@@ -49,9 +54,9 @@ jobs:
 
           cat << 'EOF' > build.gradle.kts
           plugins {
-              id("com.android.application") version "8.7.3" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+              id("com.android.application") version "8.6.1" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.20" apply false
+              id("org.jetbrains.kotlin.plugin.compose") version "2.0.20" apply false
           }
           EOF
 
@@ -64,12 +69,12 @@ jobs:
 
           android {
               namespace = "com.tf141.app"
-              compileSdk = 35
+              compileSdk = 34
 
               defaultConfig {
                   applicationId = "com.tf141.app"
                   minSdk = 24
-                  targetSdk = 35
+                  targetSdk = 34
                   versionCode = 1
                   versionName = "1.0"
               }
@@ -95,9 +100,9 @@ jobs:
           }
 
           dependencies {
-              implementation("androidx.core:core-ktx:1.15.0")
-              implementation("androidx.activity:activity-compose:1.9.3")
-              implementation(platform("androidx.compose:compose-bom:2024.11.00"))
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.activity:activity-compose:1.9.2")
+              implementation(platform("androidx.compose:compose-bom:2024.09.00"))
               implementation("androidx.compose.ui:ui")
               implementation("androidx.compose.ui:ui-graphics")
               implementation("androidx.compose.material3:material3")
@@ -1163,7 +1168,6 @@ jobs:
           }
           EOF
 
-          gradle wrapper --gradle-version 8.10.2
           chmod +x gradlew
 
       - name: Build Debug APK
